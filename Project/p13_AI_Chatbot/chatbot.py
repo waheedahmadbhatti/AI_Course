@@ -3,11 +3,19 @@ import os
 import time
 import datetime
 from typing import List, Dict, Any, Optional
+import base64
+import io
 
 from dotenv import load_dotenv
 import streamlit as st
 from groq import Groq
 from groq import APIError, APIConnectionError, RateLimitError, AuthenticationError
+
+try:
+    import PyPDF2
+    HAS_PYPDF2 = True
+except ImportError:
+    HAS_PYPDF2 = False
 
 # Load built-in key from .env (if present) — never hardcoded in source
 load_dotenv()
@@ -211,6 +219,16 @@ DEPRECATED_MODELS = {
     "gemma2-9b-it",
 }
 
+VISION_MODELS = [
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "meta-llama/llama-4-maverick-17b-128e-instruct",
+    "llama-3.2-11b-vision-preview",
+    "llama-3.2-90b-vision-preview",
+]
+DEFAULT_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+
+WHISPER_MODEL = "whisper-large-v3"
+
 SYSTEM_TEMPLATES: Dict[str, str] = {
     "General Assistant": (
         "You are NeuroChat, a friendly, knowledgeable general-purpose AI assistant. "
@@ -258,6 +276,7 @@ def init_state() -> None:
         "chat_sessions": {0: []},
         "live_models": list(AVAILABLE_MODELS),
         "theme": DEFAULT_THEME,
+        "vision_model": DEFAULT_VISION_MODEL,
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -308,17 +327,28 @@ def resolve_model() -> str:
         return DEFAULT_MODEL
     return st.session_state.model
 
-def build_messages() -> List[Dict[str, str]]:
+def build_messages() -> List[Dict[str, Any]]:
     sys_msg = st.session_state.system_prompt.strip()
-    msgs: List[Dict[str, str]] = []
+    msgs: List[Dict[str, Any]] = []
     if sys_msg:
         msgs.append({"role": "system", "content": sys_msg})
+
     if st.session_state.history_enabled:
-        msgs.extend(st.session_state.messages)
+        history = st.session_state.messages
     else:
-        if st.session_state.messages:
-            last = st.session_state.messages[-1]
-            msgs.append(last)
+        history = st.session_state.messages[-1:] if st.session_state.messages else []
+
+    for m in history:
+        if "image_url" in m:
+            msgs.append({
+                "role": m["role"],
+                "content": [
+                    {"type": "text", "text": m["content"]},
+                    {"type": "image_url", "image_url": {"url": m["image_url"]}},
+                ],
+            })
+        else:
+            msgs.append({"role": m["role"], "content": m["content"]})
     return msgs
 
 def call_groq(client: Groq, model: str, messages: List[Dict[str, str]]):
@@ -344,6 +374,33 @@ def handle_api_error(e: Exception) -> None:
         st.error(f"Groq API error: {e}")
     else:
         st.error(f"Unexpected error: {e}")
+
+def render_response(response) -> str:
+    if st.session_state.streaming:
+        full_text = ""
+        placeholder = st.empty()
+        for chunk in response:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                full_text += delta
+                placeholder.markdown(full_text + "▌")
+                time.sleep(0.005)
+        placeholder.markdown(full_text)
+    else:
+        full_text = response.choices[0].message.content
+        st.markdown(full_text)
+    return full_text
+
+def ensure_client():
+    if not st.session_state.api_key:
+        st.error("Please enter your Groq API key in the sidebar first.")
+        st.stop()
+    if not st.session_state.validated:
+        if not validate_key(st.session_state.api_key):
+            st.error("API key validation failed. Please check your key.")
+            st.stop()
+        st.session_state.validated = True
+    return get_client(st.session_state.api_key)
 
 # -----------------------------------------------------------------------------
 # Sidebar — Configuration panel
@@ -463,6 +520,16 @@ with st.sidebar:
         st.session_state.custom_model = st.text_input(
             "Custom Model ID", value=st.session_state.custom_model, placeholder="e.g. openai/gpt-oss-120b"
         )
+
+    st.markdown("#### 🖼️ Vision Model (for image analysis)")
+    vm_current = st.session_state.vision_model
+    if vm_current not in VISION_MODELS:
+        vm_current = DEFAULT_VISION_MODEL
+    st.session_state.vision_model = st.selectbox(
+        "Vision Model", VISION_MODELS,
+        index=VISION_MODELS.index(vm_current),
+        help="Used automatically when you upload an image.",
+    )
 
     st.markdown("---")
 
@@ -589,25 +656,139 @@ col3.markdown(f"<div class='metric-card'><div style='color:#8b949e;font-size:0.7
 
 st.markdown("---")
 
+# ---- Multimodal inputs (image / PDF / voice) ----
+mm_col1, mm_col2 = st.columns([3, 2])
+with mm_col1:
+    uploaded_file = st.file_uploader(
+        "Attach image or PDF",
+        type=["png", "jpg", "jpeg", "gif", "webp", "pdf"],
+        key=f"uploader_{st.session_state.chat_id}",
+    )
+with mm_col2:
+    audio_data = st.audio_input("Record voice message")
+
 # Render existing messages
 chat_container = st.container()
 with chat_container:
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
+            if "image_url" in msg:
+                st.markdown(
+                    f'<img src="{msg["image_url"]}" style="max-width:300px;border-radius:10px;margin-bottom:0.5rem"/>',
+                    unsafe_allow_html=True,
+                )
             st.markdown(msg["content"])
+
+# ---- Process uploaded image ----
+if uploaded_file is not None and uploaded_file.type.startswith("image/"):
+    file_sig = f"{uploaded_file.name}_{uploaded_file.size}"
+    if st.session_state.get("last_file_sig") != file_sig:
+        st.session_state.last_file_sig = file_sig
+        client = ensure_client()
+        file_bytes = uploaded_file.read()
+        b64 = base64.b64encode(file_bytes).decode()
+        data_url = f"data:{uploaded_file.type};base64,{b64}"
+        user_text = "Please analyze this image and describe what you see in detail."
+
+        with chat_container:
+            with st.chat_message("user"):
+                st.markdown(
+                    f'<img src="{data_url}" style="max-width:300px;border-radius:10px;margin-bottom:0.5rem"/>',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(user_text)
+        st.session_state.messages.append(
+            {"role": "user", "content": user_text, "image_url": data_url}
+        )
+
+        try:
+            response = call_groq(client, st.session_state.vision_model, build_messages())
+        except Exception as e:
+            handle_api_error(e)
+            st.stop()
+        with chat_container:
+            with st.chat_message("assistant"):
+                full_text = render_response(response)
+        st.session_state.messages.append({"role": "assistant", "content": full_text})
+        st.rerun()
+
+# ---- Process uploaded PDF ----
+if uploaded_file is not None and uploaded_file.name.lower().endswith(".pdf"):
+    file_sig = f"{uploaded_file.name}_{uploaded_file.size}"
+    if st.session_state.get("last_file_sig") != file_sig:
+        st.session_state.last_file_sig = file_sig
+        client = ensure_client()
+        file_bytes = uploaded_file.read()
+
+        if HAS_PYPDF2:
+            try:
+                reader = PyPDF2.PdfReader(io.BytesIO(file_bytes))
+                pdf_text = "\n\n".join((p.extract_text() or "") for p in reader.pages)
+                pdf_text = pdf_text[:8000]
+            except Exception as ex:
+                pdf_text = f"[Error reading PDF: {ex}]"
+        else:
+            pdf_text = "[PyPDF2 not installed — run: pip install PyPDF2]"
+
+        user_text = (
+            f"Please analyze this PDF document and provide a summary.\n\n"
+            f"--- Document: {uploaded_file.name} ---\n{pdf_text}"
+        )
+        with chat_container:
+            with st.chat_message("user"):
+                st.markdown(f"Uploaded PDF: **{uploaded_file.name}**")
+        st.session_state.messages.append({"role": "user", "content": user_text})
+
+        try:
+            response = call_groq(client, resolve_model() or DEFAULT_MODEL, build_messages())
+        except Exception as e:
+            handle_api_error(e)
+            st.stop()
+        with chat_container:
+            with st.chat_message("assistant"):
+                full_text = render_response(response)
+        st.session_state.messages.append({"role": "assistant", "content": full_text})
+        st.rerun()
+
+# ---- Process voice input ----
+if audio_data is not None:
+    audio_bytes = audio_data.getvalue()
+    audio_sig = f"audio_{len(audio_bytes)}"
+    if st.session_state.get("last_audio_sig") != audio_sig:
+        st.session_state.last_audio_sig = audio_sig
+        client = ensure_client()
+
+        try:
+            audio_file = io.BytesIO(audio_bytes)
+            audio_file.name = "audio.wav"
+            transcription = client.audio.transcriptions.create(
+                model=WHISPER_MODEL, file=audio_file,
+            )
+            transcribed = transcription.text
+        except Exception as e:
+            st.error(f"Voice transcription failed: {e}")
+            st.stop()
+
+        with chat_container:
+            with st.chat_message("user"):
+                st.markdown(f"*{transcribed}*")
+        st.session_state.messages.append({"role": "user", "content": transcribed})
+
+        try:
+            response = call_groq(client, resolve_model() or DEFAULT_MODEL, build_messages())
+        except Exception as e:
+            handle_api_error(e)
+            st.stop()
+        with chat_container:
+            with st.chat_message("assistant"):
+                full_text = render_response(response)
+        st.session_state.messages.append({"role": "assistant", "content": full_text})
+        st.rerun()
 
 # Chat input
 prompt = st.chat_input("Ask NeuroChat anything…")
 if prompt:
-    if not st.session_state.api_key:
-        st.error("Please enter your Groq API key in the sidebar first.")
-        st.stop()
-    if not st.session_state.validated:
-        if not validate_key(st.session_state.api_key):
-            st.error("API key validation failed. Please check your key.")
-            st.stop()
-        st.session_state.validated = True
-
+    client = ensure_client()
     model = resolve_model()
     if not model:
         st.stop()
@@ -619,7 +800,6 @@ if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
 
     # Call Groq
-    client = get_client(st.session_state.api_key)
     try:
         response = call_groq(client, model, build_messages())
     except Exception as e:
@@ -629,19 +809,7 @@ if prompt:
     # Render assistant response
     with chat_container:
         with st.chat_message("assistant"):
-            if st.session_state.streaming:
-                full_text = ""
-                placeholder = st.empty()
-                for chunk in response:
-                    delta = chunk.choices[0].delta.content
-                    if delta:
-                        full_text += delta
-                        placeholder.markdown(full_text + "▌")
-                        time.sleep(0.005)
-                placeholder.markdown(full_text)
-            else:
-                full_text = response.choices[0].message.content
-                st.markdown(full_text)
+            full_text = render_response(response)
 
     st.session_state.messages.append({"role": "assistant", "content": full_text})
     st.session_state.chat_sessions[st.session_state.chat_id] = st.session_state.messages
