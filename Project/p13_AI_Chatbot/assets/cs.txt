@@ -1,0 +1,205 @@
+================================================================================
+CS TECHNOLOGIES — KNOWLEDGE BASE
+Blue Area, Islamabad, Pakistan
+================================================================================
+
+[INSTITUTION PROFILE]
+Name: CS Technologies
+Tagline: Your gateway to a successful career in the tech industry.
+Description: CS Technologies is a leading provider of technical training courses
+designed to equip individuals with the skills needed to excel in today's
+tech-driven world. We offer a comprehensive range of technical courses designed
+to equip you with the skills needed to excel in today's competitive job market.
+Website: https://cstechnologies.com.pk
+Established: [SAMPLE — approximate founding year: 2010]
+
+[CONTACT INFORMATION]
+Address: First Floor Eastern Side, Al Malik Center, 70 West, Jinnah Avenue,
+         Blue Area, Islamabad, Pakistan
+Phone: (051) 2348287
+WhatsApp: (+92) 301 5468049
+Email: [SAMPLE — info@cstechnologies.com.pk]
+Working Hours: Monday to Saturday, 9:00 AM – 7:00 PM (Closed on Sunday)
+Map Location: Blue Area, Jinnah Avenue, Islamabad
+
+[INSTRUCTORS]
+1. Abdul Waheed Khan
+   Role: Networks Instructor
+   Specialization: CCNA, CCNP, CCIE, Routing & Switching, Network Security
+   LinkedIn: https://www.linkedin.com/in/abdul-waheed-khan-04502277/
+   Experience: [SAMPLE — 10+ years in networking and Cisco certifications]
+
+2. Malik Maaz Mehboob
+   Role: Cyber Security Instructor
+   Specialization: CEH, Ethical Hacking, Penetration Testing, Cybersecurity
+   LinkedIn: https://www.linkedin.com/in/malik-maaz-mehboob-16878a16/
+   Experience: [SAMPLE — 8+ years in cybersecurity and penetration testing]
+
+3. Gulnaz Mushtaq
+   Role: Cloud Computing Instructor
+   Specialization: Microsoft Azure, AWS, Cloud Architecture, AZ-104
+   LinkedIn: https://www.linkedin.com/in/gulnaz-mushtaq/
+   Experience: [SAMPLE — 7+ years in cloud computing and DevOps]
+
+4. [SAMPLE] Dr. Sana Tariq
+   Role: AI & GenAI Instructor
+   Specialization: Artificial Intelligence, Generative AI, Machine Learning,
+                   Deep Learning, NLP, LLMs, Python for AI
+   Experience: [SAMPLE — 6+ years in AI research and industry training]
+   Note: This instructor entry is sample/dummy data for the AI/GenAI track.
+
+[COURSES — NETWORKING]
+1. CCNA (200-301) — Cisco Certified Network Associate
+   Duration: [SAMPLE — 3 months]
+   Fee: [SAMPLE — PKR 25,000]
+   Instructor: Abdul Waheed Khan
+   Outline: Network fundamentals, IP connectivity, IP services, security basics,
+            automation and programmability.
+
+2. CCNP Enterprise — Cisco Certified Network Professional
+   Duration: [SAMPLE — 4 months]
+   Fee: [SAMPLE — PKR 45,000]
+   Instructor: Abdul Waheed Khan
+   Outline: Advanced routing, switching, network troubleshooting, SD-WAN,
+            automation.
+
+3. CCIE — Cisco Certified Internetwork Expert
+   Duration: [SAMPLE — 6 months]
+   Fee: [SAMPLE — PKR 120,000]
+   Instructor: Abdul Waheed Khan
+   Outline: Expert-level networking, deep troubleshooting, complex lab scenarios.
+
+[COURSES — CYBER SECURITY]
+4. CEH — Certified Ethical Hacker
+   Duration: [SAMPLE — 2 months]
+   Fee: [SAMPLE — PKR 50,000]
+   Instructor: Malik Maaz Mehboob
+   Outline: Ethical hacking, footprinting, scanning, enumeration, system hacking,
+            malware threats, sniffing, social engineering, session hijacking,
+            cryptography.
+
+[COURSES — CLOUD COMPUTING]
+5. Microsoft Azure Administrator (AZ-104)
+   Duration: [SAMPLE — 2 months]
+   Fee: [SAMPLE — PKR 35,000]
+   Instructor: Gulnaz Mushtaq
+   Outline: Azure identity, governance, storage, compute, virtual networking,
+            monitoring, backup and recovery.
+
+6. AWS Solutions Architect Professional
+   Duration: [SAMPLE — 3 months]
+   Fee: [SAMPLE — PKR 60,000]
+   Instructor: Gulnaz Mushtaq
+   Outline: AWS architecture, EC2, S3, RDS, VPC, IAM, Lambda, CloudFormation,
+            multi-tier architectures, cost optimization, migration.
+
+[COURSES — LINUX / SYSTEM ADMINISTRATION]
+7. RHCSA — Red Hat Certified System Administrator
+   Duration: [SAMPLE — 2 months]
+   Fee: [SAMPLE — PKR 30,000]
+   Instructor: [SAMPLE — Abdul Waheed Khan / Guest Linux Instructor]
+   Outline: Linux essentials, user/group management, file permissions, SELinux,
+            networking, storage management, systemd, shell scripting.
+
+[COURSES — AI & GENERATIVE AI]  [SAMPLE TRACK]
+8. AI & Generative AI Fundamentals
+   Duration: [SAMPLE — 3 months]
+   Fee: [SAMPLE — PKR 55,000]
+   Instructor: [SAMPLE] Dr. Sana Tariq
+   Outline: Python for AI, machine learning basics, deep learning, NLP,
+            large language models, prompt engineering, generative AI tools,
+            hands-on projects.
+   Note: This course track is sample/dummy data.
+
+[TIMETABLE — WEEKLY SCHEDULE]  [SAMPLE]
+Morning Batch (9:00 AM – 11:00 AM):
+  Mon/Wed/Fri: CCNA
+  Tue/Thu: RHCSA
+  Sat: CEH (Lab)
+
+Afternoon Batch (1:00 PM – 3:00 PM):
+  Mon/Wed/Fri: Azure AZ-104
+  Tue/Thu: AWS Solutions Architect
+  Sat: CCNP (Lab)
+
+Evening Batch (5:00 PM – 7:00 PM):
+  Mon/Wed/Fri: CEH
+  Tue/Thu: CCNP
+  Sat: AI & GenAI Fundamentals
+
+Weekend Batch (Sat 10:00 AM – 1:00 PM, Sun Closed):
+  Saturday: CCIE intensive lab, AI & GenAI workshop
+  Sunday: Closed
+
+[LAB FACILITIES]
+- Dedicated Cisco networking lab with routers, switches, and firewalls
+- Cloud computing lab with Azure and AWS sandbox environments
+- Cybersecurity lab with isolated testing network and hacking tools
+- [SAMPLE] AI/ML lab with GPU-enabled workstations and Jupyter notebooks
+- High-speed internet and power backup (UPS)
+- Physical capacity: [SAMPLE — ~30 students per lab]
+
+[ADMISSION POLICY]
+1. Admission is open to all individuals with a minimum of intermediate
+   (FA/FSc/ICS) or equivalent education.
+2. Prospective students must visit the campus or contact via phone/WhatsApp
+   to register.
+3. Course fee is payable in full or in [SAMPLE — up to 2 installments] before
+   the course begins.
+4. Required documents: [SAMPLE — CNIC copy, 2 passport-size photos,
+   educational certificates].
+5. Admission is confirmed upon fee submission and document verification.
+
+[REFUND POLICY]  [SAMPLE]
+1. Full refund is available if the student cancels before the first class
+   and the seat is re-allocated.
+2. 50% refund is available if cancellation is requested within the first week
+   of classes.
+3. No refund is available after one week of classes has elapsed.
+4. Refunds are processed within [SAMPLE — 14 working days] via bank transfer
+   or cash at the campus.
+
+[FAQ]
+Q: Where is CS Technologies located?
+A: First Floor Eastern Side, Al Malik Center, 70 West, Jinnah Avenue,
+   Blue Area, Islamabad, Pakistan.
+
+Q: What is the phone number of CS Technologies?
+A: (051) 2348287
+
+Q: What is the WhatsApp number of CS Technologies?
+A: (+92) 301 5468049
+
+Q: What courses are offered at CS Technologies?
+A: CCNA, CCNP, CCIE, CEH, Microsoft Azure (AZ-104), AWS Solutions Architect,
+   RHCSA, and [SAMPLE] AI & Generative AI Fundamentals.
+
+Q: Who teaches the networking courses?
+A: Abdul Waheed Khan, the Networks Instructor.
+
+Q: Who teaches the cyber security courses?
+A: Malik Maaz Mehboob, the Cyber Security Instructor.
+
+Q: Who teaches the cloud computing courses?
+A: Gulnaz Mushtaq, the Cloud Computing Instructor.
+
+Q: What are the working hours?
+A: Monday to Saturday, 9:00 AM to 7:00 PM. Closed on Sunday.
+
+Q: How do I enroll?
+A: Visit the campus in Blue Area, Islamabad, or call (051) 2348287 or
+   WhatsApp (+92) 301 5468049 to register.
+
+Q: What is the refund policy?
+A: [SAMPLE] Full refund before first class, 50% within the first week,
+   no refund after one week. Processed within 14 working days.
+
+[OFFICIAL CONTACT — ALWAYS SHARE WHEN DETAILS ARE MISSING]
+Phone: (051) 2348287
+WhatsApp: (+92) 301 5468049
+Address: First Floor Eastern Side, Al Malik Center, 70 West, Jinnah Avenue,
+         Blue Area, Islamabad, Pakistan
+Website: https://cstechnologies.com.pk
+================================================================================
+END OF KNOWLEDGE BASE
+================================================================================
